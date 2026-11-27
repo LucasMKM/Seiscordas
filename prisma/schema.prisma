@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  importFileExtension = ""
+}
+datasource db {
+  provider = "postgresql"
+}
+model Usuario {
+  id Int @id @default(autoincrement())
+  email String @unique
+  nome String
+  senha String
+  guitarras Guitarra[]
+  pedidos Pedido[]
+}
+model Guitarra {
+  id Int @id @default(autoincrement())
+  modelo String
+  precoCentavos Int
+  estoque Int
+  usuarioId Int
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  itens Item[]
+  @@unique([usuarioId, modelo])
+}
+model Pedido {
+  id Int @id @default(autoincrement())
+  cliente String
+  data DateTime @default(now())
+  usuarioId Int
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  itens Item[]
+  recibo Recibo?
+}
+model Item {
+  pedidoId Int
+  guitarraId Int
+  quantidade Int
+  precoCentavos Int
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  guitarra Guitarra @relation(fields: [guitarraId], references: [id])
+  @@id([pedidoId, guitarraId])
+}
+model Recibo {
+  pedidoId Int @id
+  codigo String @unique
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+}
